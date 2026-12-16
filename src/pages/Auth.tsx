@@ -50,7 +50,7 @@ const Auth: FC = () => {
   return (
     <div className="mt-40 flex flex-col justify-center items-center bg-slate-900 text-white">
       <h1 className="text-center text xl mb-10">
-        {isLogin ? "Login" : "Registation"}
+        {isLogin ? "Login" : "Registration"}
       </h1>
 
       <form

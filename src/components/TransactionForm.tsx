@@ -55,11 +55,12 @@ const TransactionForm: FC = () => {
         )}
 
         <button
+          type="button"
           onClick={() => setVisibleModal(true)}
           className="max-w-fit flex items-center gap-2 text-white/50 hover:text-white"
         >
           <FaPlus />
-          <span>Manage Categoeies</span>
+          <span>Manage Categories</span>
         </button>
 
         {/* Radio Buttons */}
@@ -68,6 +69,7 @@ const TransactionForm: FC = () => {
             <input
               type="radio"
               name="type"
+              required
               value={"income"}
               className="form-radio text-blue-600"
             />
@@ -77,6 +79,7 @@ const TransactionForm: FC = () => {
             <input
               type="radio"
               name="type"
+              required
               value={"expense"}
               className="form-radio text-blue-600"
             />
