@@ -1,66 +1,29 @@
-import { FC } from "react";
+import { FC, Suspense, lazy } from "react";
 import TransactionForm from "../components/TransactionForm";
-import { instance } from "../api/axios.api";
-import {
-  ICategory,
-  IResponseTransactionLoader,
-  ITransaction,
-} from "../types/types";
-import { toast } from "react-toastify";
+import { IResponseTransactionLoader, ITransaction } from "../types/types";
 import TransactionTable from "../components/TransactionTable";
 import { useLoaderData } from "react-router-dom";
 import { formatToUSD } from "../helpers/currency.helper";
-import Chart from "../components/Chart";
 
-export const transactionLoader = async () => {
-  const categories = await instance.get<ICategory[]>("/categories");
-  const transactions = await instance.get<ITransaction[]>("/transactions");
-  const totalIncome = await instance.get<number>("/transactions/income/find");
-  const totalExpense = await instance.get<number>("/transactions/expense/find");
+const Chart = lazy(() => import("../components/Chart"));
 
-  const data = {
-    categories: categories.data,
-    transactions: transactions.data,
-    totalIncome: totalIncome.data,
-    totalExpense: totalExpense.data,
-  };
-  return data;
-};
-
-export const transactionAction = async ({ request }: any) => {
-  switch (request.method) {
-    case "POST": {
-      const formData = await request.formData();
-      const newTransaction = {
-        title: formData.get("title"),
-        amount: +formData.get("amount"),
-        category: formData.get("category"),
-        type: formData.get("type"),
-      };
-
-      await instance.post("/transactions", newTransaction);
-      toast.success("Transaction added.");
-      return null;
-    }
-    case "DELETE": {
-      const formData = await request.formData();
-      const transactionId = formData.get("id");
-      await instance.delete(`/transactions/transaction/${transactionId}`);
-      toast.success("Transaction deleted.");
-      return null;
-    }
-  }
-};
+const getTotal = (transactions: ITransaction[], type: string): number =>
+  transactions.reduce(
+    (total, transaction) =>
+      transaction.type === type ? total + transaction.amount : total,
+    0
+  );
 
 const Transactions: FC = () => {
-  const { totalIncome, totalExpense } =
-    useLoaderData() as IResponseTransactionLoader;
+  const { transactions } = useLoaderData() as IResponseTransactionLoader;
+  const totalIncome = getTotal(transactions, "income");
+  const totalExpense = getTotal(transactions, "expense");
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-4 mt-4 items-start">
+      <div className="grid gap-4 mt-4 items-start lg:grid-cols-3">
         {/* Add Transaction Form */}
-        <div className="col-span-2 grid">
+        <div className="grid lg:col-span-2">
           <TransactionForm />
         </div>
 
@@ -80,21 +43,27 @@ const Transactions: FC = () => {
                 Total Expense:
               </p>
               <p className="mt-2 rounded-sm text-center bg-red-500 p-1">
-              {formatToUSD.format(totalExpense)}
+                {formatToUSD.format(totalExpense)}
               </p>
             </div>
           </div>
 
-          <>
-            <Chart totalExpense={totalExpense} totalIncome={totalIncome} />
-          </>
+          <div className="flex h-60 items-center justify-center">
+            {totalIncome || totalExpense ? (
+              <Suspense fallback={null}>
+                <Chart totalExpense={totalExpense} totalIncome={totalIncome} />
+              </Suspense>
+            ) : (
+              <p className="text-white/50">Nothing to show yet</p>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Transactions Table */}
-      <h1 className="my-5">
+      <div className="my-5">
         <TransactionTable limit={5} />
-      </h1>
+      </div>
     </>
   );
 };

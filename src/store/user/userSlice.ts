@@ -1,6 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import type { RootState } from "../store";
 import { IUser } from "../../types/types";
+import { getTokenFromLocalStorage } from "../../helpers/localstorage.helper";
 
 interface UserState {
   user: IUser | null;
@@ -9,7 +10,7 @@ interface UserState {
 
 const initialState: UserState = {
   user: null,
-  isAuth: false,
+  isAuth: Boolean(getTokenFromLocalStorage()),
 };
 
 export const userSlice = createSlice({

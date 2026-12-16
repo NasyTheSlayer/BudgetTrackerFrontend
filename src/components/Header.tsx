@@ -7,7 +7,7 @@ import { logout } from "../store/user/userSlice";
 import { removeTokenToLocalStorage } from "../helpers/localstorage.helper";
 import { toast } from "react-toastify";
 
-const   Header: FC = () => {
+const Header: FC = () => {
   const isAuth = useAuth();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -20,13 +20,13 @@ const   Header: FC = () => {
   };
 
   return (
-    <header className="flex items-center bg-slate-800 p-4 shadow-sm backdrop-blur-sm">
-      <Link to="/">
+    <header className="flex flex-wrap items-center gap-y-3 bg-slate-800 p-4 shadow-sm backdrop-blur-sm">
+      <Link to="/" aria-label="Home">
         <FaBtc size={20} />
       </Link>
 
       {isAuth && (
-        <nav className="ml-auto mr-10">
+        <nav className="order-last w-full sm:order-none sm:ml-auto sm:mr-10 sm:w-auto">
           <ul className="flex items-center gap-5">
             <li>
               <NavLink
@@ -63,7 +63,7 @@ const   Header: FC = () => {
       )}
 
       {isAuth ? (
-        <button className="btn btn-red" onClick={logoutHandler}>
+        <button type="button" className="btn btn-red ml-auto sm:ml-0" onClick={logoutHandler}>
           <span>Log Out</span>
           <FaSignOutAlt />
         </button>
@@ -72,7 +72,7 @@ const   Header: FC = () => {
           className="py-2 text-white/50 hover:text-white ml-auto"
           to={"/auth"}
         >
-          Log In / Sign In
+          Log In / Sign Up
         </Link>
       )}
     </header>

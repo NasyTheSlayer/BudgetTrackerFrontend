@@ -1,37 +1,24 @@
+import { useEffect } from "react";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./router/router";
 import { useAppDispatch } from "./store/hooks";
 import { getTokenFromLocalStorage } from "./helpers/localstorage.helper";
 import { AuthService } from "./services/auth.service";
-import { login, logout } from "./store/user/userSlice";
-import { useEffect } from "react";
+import { login } from "./store/user/userSlice";
+import PageLoader from "./components/PageLoader";
 
 function App() {
   const dispatch = useAppDispatch();
 
-  const checkAuth = async () => {
-    const token = getTokenFromLocalStorage();
-
-    try {
-      if (token) {
-        const data = await AuthService.getProfile();
-
-        if (data) {
-          dispatch(login(data));
-        } else {
-          dispatch(logout());
-        }
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
   useEffect(() => {
-    checkAuth();
-  }, []);
+    if (!getTokenFromLocalStorage()) return;
 
-  return <RouterProvider router={router} />;
+    AuthService.getProfile()
+      .then((user) => user && dispatch(login(user)))
+      .catch(() => undefined);
+  }, [dispatch]);
+
+  return <RouterProvider router={router} fallbackElement={<PageLoader />} />;
 }
 
 export default App;

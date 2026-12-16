@@ -1,45 +1,60 @@
-import { FC } from "react";
-import { Form } from "react-router-dom";
+import { FC, useEffect } from "react";
+import { useFetcher } from "react-router-dom";
+import { ActionResult, ICategory } from "../types/types";
+import Modal from "./Modal";
 
 interface ICategoryModal {
-  type: "post" | "patch";
-  id?: number;
-  setVisibleModal: (visible: boolean) => void;
+  category?: ICategory;
+  onClose: () => void;
 }
 
-const CategoryModal: FC<ICategoryModal> = ({ type, id, setVisibleModal }) => {
+const CategoryModal: FC<ICategoryModal> = ({ category, onClose }) => {
+  const fetcher = useFetcher<ActionResult>();
+  const isPending = fetcher.state !== "idle";
+  const isSaved = !isPending && fetcher.data?.ok;
+
+  useEffect(() => {
+    if (isSaved) onClose();
+  }, [isSaved, onClose]);
+
   return (
-    <div className="fixed top-0 left-0 bottom-0 right-0 w-full h-full bg-black/50 flex justify-center items-center">
-      <Form
+    <Modal title={category ? "Edit category" : "New category"} onClose={onClose}>
+      <fetcher.Form
         action="/categories"
-        method={type}
-        onSubmit={() => setVisibleModal(false)}
-        className="grid gap-2 w-[300px] p-5 rounded-md bg-slate-900"
+        method={category ? "patch" : "post"}
+        className="grid gap-3"
       >
-        <label htmlFor="title">
+        <label>
           <small>Category Title</small>
           <input
             className="input w-full"
             type="text"
             name="title"
             placeholder="Title..."
+            defaultValue={category?.title}
+            maxLength={50}
+            required
+            autoFocus
           />
-          <input type="hidden" name="id" value={id} />
         </label>
+        {category && <input type="hidden" name="id" value={category.id} />}
+
+        {!isPending && fetcher.data?.ok === false && (
+          <p role="alert" className="text-red-300">
+            {fetcher.data.error}
+          </p>
+        )}
 
         <div className="flex items-center gap-2">
-          <button className="btn btn-green" type="submit">
-            {type === "patch" ? "Save" : "Create"}
+          <button className="btn btn-green" type="submit" disabled={isPending}>
+            {isPending ? "Saving..." : category ? "Save" : "Create"}
           </button>
-          <button
-            onClick={() => setVisibleModal(false)}
-            className="btn btn-red"
-          >
+          <button type="button" onClick={onClose} className="btn btn-red">
             Close
           </button>
         </div>
-      </Form>
-    </div>
+      </fetcher.Form>
+    </Modal>
   );
 };
 

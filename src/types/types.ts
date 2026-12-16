@@ -29,7 +29,7 @@ export interface ITransaction {
   title: string;
   type: string;
   id: number;
-  category: ICategory;
+  category: ICategory | null;
 }
 
 export interface ICategory {
@@ -37,12 +37,12 @@ export interface ICategory {
   id: number;
   createdAt: string;
   updatedAt: string;
-  transactions?: [];
+  transactions?: Pick<ITransaction, "id">[];
 }
 
 export interface IResponseTransactionLoader {
   categories: ICategory[];
   transactions: ITransaction[];
-  totalIncome: number;
-  totalExpense: number;
 }
+
+export type ActionResult = { ok: true } | { ok: false; error: string };

@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { PieChart, Pie, Cell, Legend, Tooltip } from "recharts";
+import { formatToUSD } from "../helpers/currency.helper";
 
 const COLORS = ["#FF8042", "#00C49F"];
 
@@ -35,7 +36,8 @@ const Chart: FC<IChart> = ({ totalIncome, totalExpense }) => {
           innerRadius={60}
           outerRadius={80}
           fill="#8884d8"
-          paddingAngle={2}
+          paddingAngle={totalIncome && totalExpense ? 2 : 0}
+          isAnimationActive={false}
           dataKey="value"
         >
           {data.map((_, index) => (
@@ -43,7 +45,7 @@ const Chart: FC<IChart> = ({ totalIncome, totalExpense }) => {
           ))}
         </Pie>
         <Legend />
-        <Tooltip />
+        <Tooltip formatter={(value) => formatToUSD.format(Number(value))} />
       </PieChart>
     </div>
   );

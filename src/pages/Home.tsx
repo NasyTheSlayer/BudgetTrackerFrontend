@@ -7,11 +7,11 @@ const Home: FC = () => {
   const { isAuth, user } = useSelector(selectCount);
 
   return (
-    <div className="m-auto p-32 w-1/2">
+    <div className="mx-auto mt-16 max-w-md sm:mt-32">
       {isAuth ? (
-        <div className="border-2 border-slate-800 rounded-md p-16">
-          <h1 className="flex justify-center text-xl">
-            Hello,
+        <div className="border-2 border-slate-800 rounded-md p-6 sm:p-12">
+          <h1 className="text-center text-xl [overflow-wrap:anywhere]">
+            Hello{user ? "," : "!"}
             <span className="text-blue-500" style={{ marginLeft: "5px" }}>
               {user?.email}
             </span>
@@ -24,8 +24,8 @@ const Home: FC = () => {
           </Link>
         </div>
       ) : (
-        <div className="border-2 border-slate-800 rounded-md p-16">
-          <h1 className="flex justify-center text-xl">
+        <div className="border-2 border-slate-800 rounded-md p-6 sm:p-12">
+          <h1 className="text-center text-xl [overflow-wrap:anywhere]">
             To use the site, you need to log in
           </h1>
           <Link
